@@ -21,54 +21,47 @@ const details = [
 
 export function PracticalDetails() {
   return (
-    <section id="details" className="py-16 px-4">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-12">
-          <p className="text-sm font-semibold text-primary uppercase tracking-wider mb-2">
+    <section id="details" className="section-y bg-sand">
+      <div className="container-page">
+        <div className="max-w-2xl">
+          <p className="text-eyebrow uppercase text-primary-ink">
             Logistică
           </p>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
+          <h2 className="mt-3 font-serif text-title text-foreground">
             Detalii Practice
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+          <p className="mt-5 text-lead text-muted-foreground">
             Toate informațiile importante despre costuri, program și pregătire
           </p>
         </div>
 
         {/* Details Grid */}
-        <div className="grid md:grid-cols-3 gap-8 mb-12">
+        <div className="mt-12 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-6">
           {details.map((detail) => (
             <div
               key={detail.title}
-              className="p-6 rounded-xl shadow-sm border border-border/60 bg-muted/50"
+              className="rounded-xl border border-border bg-card p-6 md:p-8"
             >
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-3 rounded-lg bg-primary/10">
-                  <detail.icon className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground">
-                  {detail.title}
-                </h3>
-              </div>
-              <p className="text-muted-foreground">{detail.description}</p>
+              <detail.icon className="size-6 text-brand" />
+              <h3 className="mt-5 text-base font-semibold text-foreground">
+                {detail.title}
+              </h3>
+              <p className="mt-2 text-muted-foreground">{detail.description}</p>
             </div>
           ))}
         </div>
 
         {/* CTA */}
-        <div className="text-center">
-          <Button
-            size="lg"
-            className="gap-2"
-            asChild
-          >
+        <div className="mt-10">
+          <Button size="lg" asChild>
             <a
               href="https://docs.google.com/document/d/1HEFN-WL13Zfssj022pHLFh-V_ogp6T0SWgFdlMthHw8/edit?usp=sharing"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <FileText className="w-5 h-5" />
+              <FileText className="size-4" />
               Document cu Informații Complete
+              <span className="sr-only"> (se deschide într-o filă nouă)</span>
             </a>
           </Button>
         </div>

@@ -30,8 +30,8 @@ export function AdminManagement({ admins, currentAdminId }: AdminManagementProps
   }
 
   return (
-    <div className="bg-white rounded-lg shadow">
-      <div className="p-4 border-b">
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="border-b border-border p-4">
         <h3 className="font-semibold">Gestionare Administratori</h3>
         <p className="text-sm text-muted-foreground">Aprobă sau revocă accesul administratorilor</p>
       </div>
@@ -53,30 +53,30 @@ export function AdminManagement({ admins, currentAdminId }: AdminManagementProps
               <TableCell className="font-medium">{admin.name}</TableCell>
               <TableCell>{admin.email}</TableCell>
               <TableCell>
-                <Badge variant="secondary" className={admin.is_approved ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
+                <Badge variant="secondary" className={admin.is_approved ? 'bg-green-100 text-green-800' : 'bg-accent text-primary-ink'}>
                   {admin.is_approved ? 'Aprobat' : 'În așteptare'}
                 </Badge>
               </TableCell>
               <TableCell>
                 {admin.is_main_admin ? (
-                  <Badge variant="secondary" className="bg-purple-100 text-purple-800">Admin Principal</Badge>
+                  <Badge variant="secondary" className="bg-accent text-primary-ink">Admin Principal</Badge>
                 ) : (
                   <span className="text-muted-foreground">Administrator</span>
                 )}
               </TableCell>
-              <TableCell className="text-muted-foreground">
+              <TableCell className="tabular-nums text-muted-foreground">
                 {new Date(admin.created_at).toLocaleDateString('ro-RO')}
               </TableCell>
               <TableCell>
                 {admin.id !== currentAdminId && !admin.is_main_admin && (
                   <div className="flex gap-1">
                     {!admin.is_approved ? (
-                      <Button size="icon" variant="ghost" className="text-green-600" onClick={() => updateApproval(admin.id, true)}>
-                        <Check className="h-4 w-4" />
+                      <Button size="icon-sm" variant="ghost" className="text-green-700 hover:text-green-800" onClick={() => updateApproval(admin.id, true)} aria-label="Aprobă administratorul">
+                        <Check className="size-4" />
                       </Button>
                     ) : (
-                      <Button size="icon" variant="ghost" className="text-red-600" onClick={() => updateApproval(admin.id, false)}>
-                        <X className="h-4 w-4" />
+                      <Button size="icon-sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => updateApproval(admin.id, false)} aria-label="Revocă accesul">
+                        <X className="size-4" />
                       </Button>
                     )}
                   </div>

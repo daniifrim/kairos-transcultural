@@ -25,45 +25,43 @@ const impacts = [
 
 export function Impact() {
   return (
-    <section id="impact" className="py-16 px-4 bg-white">
-      <div className="max-w-6xl mx-auto text-center">
-        <p className="text-sm font-semibold text-primary uppercase tracking-wider mb-2">
-          Alinează-ți viața cu Dumnezeu și misiunea Sa
-        </p>
-        <h2 className="text-3xl md:text-4xl font-bold mb-8 text-foreground">
-          Impactul cursului Kairos
-        </h2>
-        
-        <p className="text-lg text-muted-foreground mb-12 max-w-3xl mx-auto">
-          Kairos este un curs interactiv ce cuprinde{' '}
-          <strong>nouă sesiuni despre misiunea creștină mondială și locală</strong>. 
-          Este conceput pentru a educa, inspira și provoca creștinii la o participare 
-          activă și semnificativă la viziunea lui Dumnezeu de răscumpărare a întregii omeniri.
-        </p>
+    <section id="impact" className="section-y bg-background">
+      <div className="container-page">
+        <div className="max-w-2xl">
+          <p className="text-eyebrow uppercase text-primary-ink">
+            Alinează-ți viața cu Dumnezeu și misiunea Sa
+          </p>
+          <h2 className="mt-3 font-serif text-title text-foreground">
+            Impactul cursului Kairos
+          </h2>
 
-        <div className="mb-12 max-w-4xl mx-auto">
-          <div className="relative pb-[56.25%] h-0 overflow-hidden rounded-xl shadow-lg">
-            <iframe
-              className="absolute top-0 left-0 w-full h-full"
-              src="https://www.youtube.com/embed/AWqUW11QDco"
-              title="Impactul cursului Kairos"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
-          </div>
+          <p className="mt-5 text-lead text-muted-foreground [&_strong]:font-semibold [&_strong]:text-foreground">
+            Kairos este un curs interactiv ce cuprinde{' '}
+            <strong>nouă sesiuni despre misiunea creștină mondială și locală</strong>. 
+            Este conceput pentru a educa, inspira și provoca creștinii la o participare 
+            activă și semnificativă la viziunea lui Dumnezeu de răscumpărare a întregii omeniri.
+          </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="relative mt-12 aspect-video overflow-hidden rounded-2xl bg-muted md:mt-16">
+          <iframe
+            className="absolute inset-0 size-full"
+            src="https://www.youtube-nocookie.com/embed/AWqUW11QDco"
+            title="Impactul cursului Kairos"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        </div>
+
+        <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 md:mt-16 lg:grid-cols-4">
           {impacts.map((item) => (
-            <div
-              key={item.title}
-              className="p-6 rounded-xl border border-border/60 bg-muted/50 hover:border-primary/30 hover:bg-primary/5 transition-colors"
-            >
-              <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
-                <item.icon className="w-6 h-6 text-primary" />
+            <div key={item.title} className="border-t border-border pt-5">
+              <div className="flex items-center gap-3">
+                <item.icon className="size-5 text-brand" />
+                <h3 className="text-base font-semibold text-foreground">{item.title}</h3>
               </div>
-              <h3 className="font-semibold text-foreground mb-2">{item.title}</h3>
-              <p className="text-sm text-muted-foreground">{item.description}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
             </div>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { BookOpen, Globe, History, Users } from 'lucide-react'
 
 const dimensions = [
@@ -25,50 +26,47 @@ const dimensions = [
 
 export function KairosCourse() {
   return (
-    <section id="course" className="py-16 px-4 bg-white">
-      <div className="max-w-6xl mx-auto">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
-          {/* Content */}
-          <div>
-            <p className="text-sm font-semibold text-primary uppercase tracking-wider mb-2">
+    <section id="course" className="section-y bg-background">
+      <div className="container-page grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        {/* Content */}
+        <div>
+          <div className="max-w-2xl">
+            <p className="text-eyebrow uppercase text-primary-ink">
               Teoria
             </p>
-            <h2 className="text-3xl md:text-4xl font-bold mb-6 text-foreground">
+            <h2 className="mt-3 font-serif text-title text-foreground">
               Cursul Kairos
             </h2>
-            <p className="text-lg text-muted-foreground mb-8">
+            <p className="mt-5 text-lead text-muted-foreground [&_strong]:font-semibold [&_strong]:text-foreground">
               Concentrându-se pe dimensiunea{' '}
               <strong>biblică</strong>, <strong>istorică</strong>,{' '}
               <strong>strategică</strong> și <strong>culturală</strong>{' '}
               a misiunii, Kairos este un curs interactiv care cuprinde nouă sesiuni.
             </p>
+          </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              {dimensions.map((dim) => (
-                <div
-                  key={dim.title}
-                  className="p-4 rounded-lg border border-border/60 bg-muted/50"
-                >
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="p-2 rounded-lg bg-primary/10">
-                      <dim.icon className="w-5 h-5 text-primary" />
-                    </div>
-                    <h3 className="font-semibold text-foreground">{dim.title}</h3>
-                  </div>
-                  <p className="text-sm text-muted-foreground">{dim.description}</p>
+          <div className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+            {dimensions.map((dim) => (
+              <div key={dim.title} className="border-t border-border pt-5">
+                <div className="flex items-center gap-3">
+                  <dim.icon className="size-5 text-brand" />
+                  <h3 className="text-base font-semibold text-foreground">{dim.title}</h3>
                 </div>
-              ))}
-            </div>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{dim.description}</p>
+              </div>
+            ))}
           </div>
+        </div>
 
-          {/* Image */}
-          <div className="relative">
-            <img
-              src="/images/kairos-course.avif"
-              alt="Studiu Kairos"
-              className="rounded-xl shadow-lg w-full object-cover aspect-[4/3]"
-            />
-          </div>
+        {/* Image */}
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted">
+          <Image
+            src="/images/kairos-course.webp"
+            alt="Studiu Kairos"
+            fill
+            sizes="(min-width: 1024px) 544px, 100vw"
+            className="object-cover"
+          />
         </div>
       </div>
     </section>

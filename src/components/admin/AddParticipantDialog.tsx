@@ -45,7 +45,7 @@ export function AddParticipantDialog({ cohortId, adminId }: AddParticipantDialog
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button><Plus className="h-4 w-4 mr-2" />Adaugă participant</Button>
+        <Button><Plus className="size-4" />Adaugă participant</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Adaugă participant nou</DialogTitle></DialogHeader>
