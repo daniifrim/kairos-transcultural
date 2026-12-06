@@ -1,3 +1,6 @@
+// App types. D1 stores booleans as 0/1 and tally_data as a JSON string;
+// src/lib/db.ts converts rows to these shapes.
+
 export type ParticipantStatus = 'expressed_interest' | 'confirmed' | 'denied'
 
 export interface Cohort {
@@ -16,7 +19,8 @@ export interface Participant {
   status: ParticipantStatus
   form_completed: boolean
   tally_data: TallyFormData | null
-  added_by: string
+  // NULL for rows that the Tally webhook created or whose admin was deleted.
+  added_by: string | null
   created_at: string
   updated_at: string
 }
@@ -44,29 +48,4 @@ export interface TallyFormData {
   allergies?: string
   other_info?: string
   submitted_at: string
-}
-
-export interface Database {
-  public: {
-    Tables: {
-      cohorts: {
-        Row: Cohort
-        Insert: Omit<Cohort, 'id' | 'created_at'>
-        Update: Partial<Omit<Cohort, 'id' | 'created_at'>>
-      }
-      participants: {
-        Row: Participant
-        Insert: Omit<Participant, 'id' | 'created_at' | 'updated_at'>
-        Update: Partial<Omit<Participant, 'id' | 'created_at' | 'updated_at'>>
-      }
-      admins: {
-        Row: Admin
-        Insert: Omit<Admin, 'id' | 'created_at'>
-        Update: Partial<Omit<Admin, 'id' | 'created_at'>>
-      }
-    }
-    Enums: {
-      participant_status: ParticipantStatus
-    }
-  }
 }

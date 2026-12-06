@@ -9,7 +9,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { createClient } from '@/lib/supabase/client'
+import { Badge } from '@/components/ui/badge'
+import { authClient } from '@/lib/auth-client'
 import { useRouter } from 'next/navigation'
 import { LogOut, Home } from 'lucide-react'
 import Link from 'next/link'
@@ -22,8 +23,7 @@ export function AdminHeader({ admin }: AdminHeaderProps) {
   const router = useRouter()
 
   const handleLogout = async () => {
-    const supabase = createClient()
-    await supabase.auth.signOut()
+    await authClient.signOut()
     router.push('/login')
   }
 
@@ -35,16 +35,16 @@ export function AdminHeader({ admin }: AdminHeaderProps) {
     .slice(0, 2)
 
   return (
-    <header className="bg-white border-b">
+    <header className="border-b border-border bg-background">
       <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link href="/" className="text-xl font-bold text-primary">
+          <Link href="/" className="font-serif text-xl font-medium text-primary">
             Kairos Transcultural
           </Link>
           {admin.is_main_admin && (
-            <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded-full">
+            <Badge variant="secondary">
               Admin Principal
-            </span>
+            </Badge>
           )}
         </div>
 

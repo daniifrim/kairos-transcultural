@@ -1,14 +1,15 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { createClient } from '@/lib/supabase/client'
+import { authClient } from '@/lib/auth-client'
+import { registerPendingAdmin } from '@/lib/actions'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Database } from '@/types/database'
 
 export default function SignupPage() {
   const router = useRouter()
@@ -16,45 +17,46 @@ export default function SignupPage() {
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const showError = (message: string) => {
+    toast.error(message)
+    setError(message)
+  }
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!email || !password || !name) return
 
+    setError(null)
     setLoading(true)
-    const supabase = createClient()
 
-    // Create auth user
-    const { data: authData, error: authError } = await supabase.auth.signUp({
+    // Create auth user. Better Auth signs the user in and its user.create hook adds the admins row.
+    const { data: authData, error: authError } = await authClient.signUp.email({
       email,
       password,
+      name,
     })
+
+    if (authError) {
+      setLoading(false)
+      showError(authError.message || 'Eroare la crearea utilizatorului')
+      return
+    }
+
+    if (!authData?.user) {
+      setLoading(false)
+      showError('Eroare la crearea utilizatorului')
+      return
+    }
+
+    // Make sure the admin record exists (pending approval by the main admin)
+    const adminResult = await registerPendingAdmin(name)
 
     setLoading(false)
 
-    if (authError) {
-      toast.error(authError.message)
-      return
-    }
-
-    if (!authData.user) {
-      toast.error('Eroare la crearea utilizatorului')
-      return
-    }
-
-    // Create admin record
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { error: adminError } = await (supabase.from('admins') as any)
-      .insert({
-        id: authData.user.id,
-        email,
-        name,
-        is_approved: false, // Requires approval by main admin
-        is_main_admin: false,
-      })
-
-    if (adminError) {
-      toast.error('Eroare la crearea înregistrării de admin')
+    if (!adminResult.success) {
+      showError('Eroare la crearea înregistrării de admin')
       return
     }
 
@@ -63,10 +65,10 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <main id="main" tabIndex={-1} className="grid min-h-dvh place-items-center bg-sand px-4 py-12 outline-none">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">Creează Cont Admin</CardTitle>
+          <CardTitle className="text-xl font-semibold">Creează Cont Admin</CardTitle>
           <CardDescription>
             Înregistrează-te pentru a deveni administrator
           </CardDescription>
@@ -78,6 +80,7 @@ export default function SignupPage() {
               <Input
                 id="name"
                 type="text"
+                autoComplete="name"
                 placeholder="Numele tău"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -89,6 +92,7 @@ export default function SignupPage() {
               <Input
                 id="email"
                 type="email"
+                autoComplete="email"
                 placeholder="nume@exemplu.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -100,6 +104,7 @@ export default function SignupPage() {
               <Input
                 id="password"
                 type="password"
+                autoComplete="new-password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -107,7 +112,12 @@ export default function SignupPage() {
                 minLength={6}
               />
             </div>
-            <Button type="submit" className="w-full" disabled={loading}>
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+            <Button type="submit" size="lg" className="w-full" disabled={loading}>
               {loading ? 'Se creează...' : 'Creează Cont'}
             </Button>
           </form>
@@ -117,12 +127,12 @@ export default function SignupPage() {
           </p>
           
           <div className="text-center mt-4">
-            <a href="/login" className="text-sm text-primary hover:underline">
+            <Link href="/login" className="text-sm text-primary-ink underline-offset-4 hover:underline">
               Ai deja cont? Conectează-te
-            </a>
+            </Link>
           </div>
         </CardContent>
       </Card>
-    </div>
+    </main>
   )
 }
