@@ -1,0 +1,11 @@
+# Copy to .dev.vars for `next dev` and `wrangler dev`. Never commit .dev.vars.
+# In production, set these with `wrangler secret put <NAME>` (or as vars in the dashboard).
+
+# Random string, at least 32 characters: `openssl rand -base64 32`
+BETTER_AUTH_SECRET=
+# Public URL of the app, for example http://localhost:3000 in development
+BETTER_AUTH_URL=
+# OpenRouter key for the Tally webhook name match (optional: without it, no AI match runs)
+OPENROUTER_API_KEY=
+# Public site URL, sent to OpenRouter as HTTP-Referer
+NEXT_PUBLIC_SITE_URL=
