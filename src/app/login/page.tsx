@@ -46,7 +46,7 @@ export default function LoginPage() {
     <main id="main" tabIndex={-1} className="grid min-h-dvh place-items-center bg-sand px-4 py-12 outline-none">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-xl font-semibold">Admin Login</CardTitle>
+          <CardTitle className="text-xl font-semibold"><h1>Admin Login</h1></CardTitle>
           <CardDescription>
             Conectează-te pentru a accesa panoul de administrare
           </CardDescription>

@@ -1,4 +1,5 @@
 import { Heart, Target, Users, Compass } from 'lucide-react'
+import { YouTubeEmbed } from './YouTubeEmbed'
 
 const impacts = [
   {
@@ -44,13 +45,9 @@ export function Impact() {
         </div>
 
         <div className="relative mt-12 aspect-video overflow-hidden rounded-2xl bg-muted md:mt-16">
-          <iframe
-            className="absolute inset-0 size-full"
+          <YouTubeEmbed
             src="https://www.youtube-nocookie.com/embed/AWqUW11QDco"
             title="Impactul cursului Kairos"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
           />
         </div>
 

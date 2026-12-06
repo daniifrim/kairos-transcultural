@@ -21,7 +21,7 @@ export default function PendingApprovalPage() {
           <div className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-accent">
             <Clock className="size-6 text-primary-ink" />
           </div>
-          <CardTitle className="text-xl font-semibold">În așteptare</CardTitle>
+          <CardTitle className="text-xl font-semibold"><h1>În așteptare</h1></CardTitle>
           <CardDescription>
             Contul tău așteaptă aprobarea administratorului principal.
           </CardDescription>

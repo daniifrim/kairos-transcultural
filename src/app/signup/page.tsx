@@ -68,7 +68,7 @@ export default function SignupPage() {
     <main id="main" tabIndex={-1} className="grid min-h-dvh place-items-center bg-sand px-4 py-12 outline-none">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-xl font-semibold">Creează Cont Admin</CardTitle>
+          <CardTitle className="text-xl font-semibold"><h1>Creează Cont Admin</h1></CardTitle>
           <CardDescription>
             Înregistrează-te pentru a deveni administrator
           </CardDescription>

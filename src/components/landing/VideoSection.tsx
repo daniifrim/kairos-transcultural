@@ -1,3 +1,5 @@
+import { YouTubeEmbed } from './YouTubeEmbed'
+
 export function VideoSection() {
   return (
     <section id="video" className="section-y bg-sand">
@@ -20,13 +22,9 @@ export function VideoSection() {
 
         {/* YouTube Video Embed */}
         <div className="relative mt-12 aspect-video overflow-hidden rounded-2xl bg-foreground/5 md:mt-16">
-          <iframe
-            className="absolute inset-0 size-full"
+          <YouTubeEmbed
             src="https://www.youtube-nocookie.com/embed/MX4TwS69Rxk?rel=0"
             title="Kairos Transcultural Promo"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
           />
         </div>
       </div>
