@@ -1,39 +1,39 @@
-'use client'
-
-import { Button } from '@/components/ui/button'
-import { MessageCircle } from 'lucide-react'
+import Image from 'next/image'
+import Link from 'next/link'
 
 export function Footer() {
   return (
-    <footer className="py-12 px-4" style={{ backgroundColor: '#F6ECE6' }}>
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col items-center text-center">
-          <h3 className="text-2xl font-bold mb-10" style={{ color: '#E16600' }}>Kairos Transcultural</h3>
-          
-          {/* Partner Logos */}
-          <div className="flex flex-wrap justify-center items-center gap-12 mb-8">
-            <img
-              src="/images/apme-logo.png"
-              alt="APME"
-              className="h-16 object-contain"
-            />
-            <img
-              src="/images/tlf-logo.png"
-              alt="TLF"
-              className="h-16 object-contain"
-            />
-          </div>
+    <footer className="bg-sand py-14 md:py-16">
+      <div className="container-page flex flex-col items-center gap-8 text-center">
+        <p className="font-serif text-2xl font-medium text-primary">Kairos Transcultural</p>
 
-          <div className="text-sm" style={{ color: '#E16600' }}>
-            <p>© {new Date().getFullYear()} Kairos Transcultural. Toate drepturile rezervate.</p>
-            <a 
-              href="/admin" 
-              className="text-xs hover:underline block mt-2"
-              style={{ color: '#E16600' }}
-            >
-              Admin
-            </a>
-          </div>
+        <div className="flex flex-wrap items-center justify-center gap-10">
+          <Image
+            src="/images/apme-logo.png"
+            alt="APME"
+            width={640}
+            height={232}
+            className="h-12 w-auto md:h-14"
+          />
+          <Image
+            src="/images/tlf-logo.png"
+            alt="TLF"
+            width={480}
+            height={372}
+            className="h-12 w-auto md:h-14"
+          />
+        </div>
+
+        <div>
+          <p className="text-sm text-primary-ink">
+            © {new Date().getFullYear()} Kairos Transcultural. Toate drepturile rezervate.
+          </p>
+          <Link
+            href="/admin"
+            className="mt-2 inline-block rounded-sm text-xs text-primary-ink underline-offset-4 hover:underline"
+          >
+            Admin
+          </Link>
         </div>
       </div>
     </footer>

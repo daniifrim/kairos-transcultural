@@ -30,7 +30,7 @@ interface CohortSelectorProps {
   isMainAdmin: boolean
 }
 
-export function CohortSelector({ cohorts, selectedCohortId, onSelect, onCohortsChange, isMainAdmin }: CohortSelectorProps) {
+export function CohortSelector({ cohorts, selectedCohortId, onSelect, isMainAdmin }: CohortSelectorProps) {
   const router = useRouter()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editDialogOpen, setEditDialogOpen] = useState(false)
@@ -136,9 +136,9 @@ export function CohortSelector({ cohorts, selectedCohortId, onSelect, onCohortsC
   }
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex w-full items-center gap-2 sm:w-auto">
       <Select value={selectedCohortId} onValueChange={handleSetActiveCohort}>
-        <SelectTrigger className="w-[200px]">
+        <SelectTrigger className="w-full sm:w-[200px]">
           <SelectValue placeholder="Selectează cohorta" />
         </SelectTrigger>
         <SelectContent>
@@ -152,17 +152,17 @@ export function CohortSelector({ cohorts, selectedCohortId, onSelect, onCohortsC
 
       {isMainAdmin && (
         <>
-          <Button variant="outline" size="icon" onClick={() => setDialogOpen(true)}>
-            <Plus className="h-4 w-4" />
+          <Button variant="outline" size="icon-sm" onClick={() => setDialogOpen(true)} aria-label="Adaugă cohortă">
+            <Plus className="size-4" />
           </Button>
           
           {selectedCohortId && (
             <>
-              <Button variant="outline" size="icon" onClick={() => openEditDialog(cohorts.find(c => c.id === selectedCohortId)!)}>
-                <Pencil className="h-4 w-4" />
+              <Button variant="outline" size="icon-sm" onClick={() => openEditDialog(cohorts.find(c => c.id === selectedCohortId)!)} aria-label="Editează cohorta">
+                <Pencil className="size-4" />
               </Button>
-              <Button variant="outline" size="icon" onClick={() => confirmDeleteCohort(cohorts.find(c => c.id === selectedCohortId)!)} className="text-red-600 hover:text-red-700">
-                <Trash2 className="h-4 w-4" />
+              <Button variant="outline" size="icon-sm" onClick={() => confirmDeleteCohort(cohorts.find(c => c.id === selectedCohortId)!)} className="text-destructive hover:text-destructive" aria-label="Șterge cohorta">
+                <Trash2 className="size-4" />
               </Button>
             </>
           )}
@@ -173,7 +173,7 @@ export function CohortSelector({ cohorts, selectedCohortId, onSelect, onCohortsC
               <form onSubmit={handleCreateCohort} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="cohortName">Nume cohortă</Label>
-                  <Input id="cohortName" value={newCohortName} onChange={(e) => setNewCohortName(e.target.value)} placeholder="ex: Kairos 2026" required />
+                  <Input id="cohortName" value={newCohortName} onChange={(e) => setNewCohortName(e.target.value)} placeholder="ex: Kairos 2027" required />
                 </div>
                 <div className="flex justify-end gap-3">
                   <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>Anulează</Button>
@@ -214,7 +214,7 @@ export function CohortSelector({ cohorts, selectedCohortId, onSelect, onCohortsC
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>Anulează</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDeleteCohort} className="bg-red-600 hover:bg-red-700" disabled={loading}>
+                <AlertDialogAction onClick={handleDeleteCohort} className="bg-destructive hover:bg-destructive/90" disabled={loading}>
                   {loading ? 'Se șterge...' : 'Șterge'}
                 </AlertDialogAction>
               </AlertDialogFooter>

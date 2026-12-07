@@ -39,17 +39,17 @@ export function AdminDashboard({
   const formCompletedCount = cohortParticipants.filter(p => p.form_completed).length
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-muted">
       <AdminHeader admin={admin} />
       
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-7xl px-4 py-8 outline-none sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">Panou de Administrare</h1>
+            <h1 className="text-2xl font-semibold text-foreground">Panou de Administrare</h1>
             <p className="text-muted-foreground">Gestionează participanții și cohortele</p>
           </div>
           
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <CohortSelector
               cohorts={cohorts}
               selectedCohortId={selectedCohortId}

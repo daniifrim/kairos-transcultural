@@ -1,8 +1,7 @@
-'use client'
-
-import { Button } from '@/components/ui/button'
-import { MessageCircle, Info } from 'lucide-react'
+import Image from 'next/image'
 import Link from 'next/link'
+import { Info } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 interface HeroProps {
   confirmedCount: number
@@ -11,77 +10,74 @@ interface HeroProps {
 }
 
 export function Hero({ confirmedCount, capacity, isFull }: HeroProps) {
+  const ratio = capacity > 0 ? Math.min(confirmedCount / capacity, 1) : 0
+
   return (
-    <section id="hero" className="min-h-[80vh] flex flex-col lg:flex-row">
-      {/* Image - First on mobile (50vh), right side on desktop */}
-      <div className="w-full lg:w-1/2 relative h-[50vh] lg:h-auto lg:min-h-full order-first lg:order-last">
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{
-            backgroundImage: 'url(/images/hero-boat.jpg)',
-          }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/30 lg:bg-gradient-to-l lg:from-black/30 lg:via-transparent lg:to-black/50" />
-        </div>
+    <section id="hero" className="grid bg-background lg:min-h-[calc(100svh-4rem)] lg:grid-cols-2">
+      {/* Photo: first on mobile, right half on desktop. It is the LCP element, so it never animates. */}
+      <div className="relative h-[40svh] min-h-64 bg-muted lg:order-last lg:h-auto">
+        <Image
+          src="/images/hero-boat.webp"
+          alt=""
+          fill
+          preload
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="object-cover"
+        />
       </div>
 
-      {/* Content - Second on mobile, left side on desktop */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16 bg-white order-last lg:order-first">
-        <div className="max-w-xl w-full">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6">
-            Kairos Transcultural 2026
+      {/* Text: the left padding (100% = this grid cell, half the viewport) puts the H1 on the container edge, in line with the navbar wordmark. */}
+      <div className="flex items-center px-4 py-12 sm:px-6 md:py-16 lg:py-20 lg:pr-16 lg:pl-[max(2rem,calc(100%-34rem))]">
+        <div className="w-full max-w-xl motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500 motion-safe:ease-out">
+          <h1 className="font-serif text-display text-foreground">
+            Kairos Transcultural 2027
           </h1>
 
-          <p className="text-lg md:text-xl text-muted-foreground mb-8">
+          <p className="mt-6 text-lead text-muted-foreground">
             Două săptămâni în care poți{' '}
-            <span className="text-primary font-semibold">
+            <span className="font-medium text-primary-ink">
               să descoperi Misiunea lui Dumnezeu pentru Biserica Sa
             </span>{' '}
             prin cursul Kairos și o experiență transculturală în triburile din Uganda.
           </p>
 
-          {/* Counter */}
-          <div className="mb-8">
-            <div className="inline-block bg-primary/10 border-2 border-primary/30 rounded-lg px-6 py-3">
-              <p className="text-lg font-semibold text-foreground">
-                Locuri ocupate:{' '}
-                <span className={`${isFull ? 'text-destructive' : 'text-primary'}`}>
-                  {confirmedCount}
-                </span>
-                <span className="text-muted-foreground"> / {capacity}</span>
-              </p>
+          <div className="mt-8 max-w-xs">
+            <p className="text-lg font-medium text-foreground">
+              Locuri ocupate:{' '}
+              <span
+                className={`tabular-nums font-semibold ${isFull ? 'text-destructive' : 'text-primary-ink'}`}
+              >
+                {confirmedCount}
+              </span>
+              <span className="tabular-nums text-muted-foreground"> / {capacity}</span>
+            </p>
+            <div aria-hidden="true" className="mt-3 h-1 overflow-hidden rounded-full bg-sand">
+              <div
+                className="h-full origin-left rounded-full bg-brand"
+                style={{ transform: `scaleX(${ratio})` }}
+              />
             </div>
           </div>
 
-          {/* CTAs */}
           {isFull ? (
-            <div className="bg-destructive text-white px-8 py-4 rounded-lg inline-block">
-              <p className="text-xl font-bold">Locuri epuizate</p>
-              <p className="text-sm opacity-90">Toate locurile au fost ocupate</p>
+            <div className="mt-10 inline-block rounded-xl bg-destructive px-6 py-4 text-white">
+              <p className="text-xl font-semibold">Locuri epuizate</p>
+              <p className="mt-1 text-sm">Toate locurile au fost ocupate</p>
             </div>
           ) : (
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Button
-                size="lg"
-                asChild
-              >
-                <Link href="#signup">
-                  Înscrie-te acum
-                </Link>
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+              <Button size="lg" asChild>
+                <Link href="#signup">Înscrie-te acum</Link>
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-primary text-primary hover:bg-primary/10"
-                asChild
-              >
+              <Button size="lg" variant="outline" asChild>
                 <a
                   href="https://docs.google.com/document/d/1HEFN-WL13Zfssj022pHLFh-V_ogp6T0SWgFdlMthHw8/edit?usp=sharing"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Info className="w-5 h-5 mr-2" />
+                  <Info />
                   Mai multe informații
+                  <span className="sr-only"> (se deschide într-o filă nouă)</span>
                 </a>
               </Button>
             </div>

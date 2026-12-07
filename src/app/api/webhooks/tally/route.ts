@@ -1,11 +1,6 @@
-import { createClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
-import { Database } from '@/types/database'
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
+import { getDb, getEnvVar, nowIso } from '@/lib/db'
+import type { TallyFormData } from '@/types/database'
 
 interface TallyField {
   key: string
@@ -32,6 +27,13 @@ interface TallyWebhookPayload {
 async function findBestMatch(tallyName: string, participants: { id: string; name: string }[]) {
   if (participants.length === 0) return null
 
+  const apiKey = await getEnvVar('OPENROUTER_API_KEY')
+  if (!apiKey) {
+    console.warn('OPENROUTER_API_KEY is not set. Skipping the name match.')
+    return null
+  }
+  const siteUrl = (await getEnvVar('NEXT_PUBLIC_SITE_URL')) || 'https://kairostranscultural.ifrim.tech'
+
   const prompt = `You are a name matching assistant. Given a name from a form submission and a list of existing participants, find the best match.
 
 Form submission name: "${tallyName}"
@@ -52,9 +54,9 @@ Response format: Just the ID or "NO_MATCH", nothing else.`
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        'Authorization': `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
-        'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL || 'https://kairostranscultural.ifrim.tech',
+        'HTTP-Referer': siteUrl,
         'X-Title': 'Kairos Transcultural',
       },
       body: JSON.stringify({
@@ -71,7 +73,7 @@ Response format: Just the ID or "NO_MATCH", nothing else.`
     }
 
     const data = await response.json()
-    const matchId = data.choices[0]?.message?.content?.trim()
+    const matchId = data.choices?.[0]?.message?.content?.trim()
 
     if (matchId && matchId !== 'NO_MATCH') {
       const participant = participants.find(p => p.id === matchId)
@@ -86,24 +88,36 @@ Response format: Just the ID or "NO_MATCH", nothing else.`
 }
 
 function extractFieldValue(fields: TallyField[], label: string): string {
-  const field = fields.find(f => f.label.toLowerCase().includes(label.toLowerCase()))
+  const field = fields.find(f => typeof f.label === 'string' && f.label.toLowerCase().includes(label.toLowerCase()))
   if (!field) return ''
   if (typeof field.value === 'string') return field.value
   if (Array.isArray(field.value)) return field.value.join(', ')
   return String(field.value || '')
 }
 
-export async function POST(request: Request) {
+async function readPayload(request: Request): Promise<TallyWebhookPayload | null> {
   try {
-    // Debug: Log Supabase connection
-    console.log('Supabase URL:', process.env.NEXT_PUBLIC_SUPABASE_URL?.slice(0, 30) + '...')
-    console.log('Service Role Key exists:', !!process.env.SUPABASE_SERVICE_ROLE_KEY)
+    const payload = await request.json()
+    if (!payload?.data || !Array.isArray(payload.data.fields)) {
+      return null
+    }
+    return payload as TallyWebhookPayload
+  } catch {
+    return null
+  }
+}
 
-    const payload: TallyWebhookPayload = await request.json()
+export async function POST(request: Request) {
+  const payload = await readPayload(request)
+  if (!payload) {
+    return NextResponse.json({ error: 'Invalid Tally payload' }, { status: 400 })
+  }
+
+  try {
     const { fields } = payload.data
 
     // Extract form data
-    const tallyData = {
+    const tallyData: TallyFormData = {
       name: extractFieldValue(fields, 'nume'),
       age: extractFieldValue(fields, 'vârst'),
       gender: extractFieldValue(fields, 'sex'),
@@ -119,62 +133,61 @@ export async function POST(request: Request) {
       submitted_at: payload.data.createdAt,
     }
 
-    // Get active cohort
-    const { data: activeCohort, error: cohortError } = await supabase
-      .from('cohorts')
-      .select('id')
-      .eq('is_active', true)
-      .single()
+    const db = await getDb()
 
-    console.log('Cohort query result:', { activeCohort, error: cohortError?.message })
+    // Get active cohort
+    const activeCohort = await db
+      .prepare('SELECT id FROM cohorts WHERE is_active = 1 LIMIT 1')
+      .first<{ id: string }>()
 
     if (!activeCohort) {
-      console.error('No active cohort found', cohortError)
-      return NextResponse.json({ error: 'No active cohort', details: cohortError?.message }, { status: 400 })
+      console.error('No active cohort found')
+      return NextResponse.json({ error: 'No active cohort' }, { status: 400 })
     }
 
     // Get all participants from active cohort who haven't completed the form
-    const { data: participants } = await supabase
-      .from('participants')
-      .select('id, name')
-      .eq('cohort_id', activeCohort.id)
-      .eq('form_completed', false)
+    const { results: participants } = await db
+      .prepare('SELECT id, name FROM participants WHERE cohort_id = ? AND form_completed = 0')
+      .bind(activeCohort.id)
+      .all<{ id: string; name: string }>()
 
     // Try to find a match using AI
-    const match = await findBestMatch(tallyData.name, participants || [])
+    const match = await findBestMatch(tallyData.name, participants)
 
     if (match) {
       // Update existing participant
-      await supabase
-        .from('participants')
-        .update({
-          form_completed: true,
-          tally_data: tallyData,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', match.id)
+      await db
+        .prepare('UPDATE participants SET form_completed = 1, tally_data = ?, updated_at = ? WHERE id = ?')
+        .bind(JSON.stringify(tallyData), nowIso(), match.id)
+        .run()
 
       console.log(`Matched Tally submission to participant: ${match.name} (${match.id})`)
       return NextResponse.json({ success: true, matched: true, participantId: match.id })
-    } else {
-      // Create new participant record (unmatched submission)
-      const { data: newParticipant } = await supabase
-        .from('participants')
-        .insert<Database['public']['Tables']['participants']['Insert']>({
-          cohort_id: activeCohort.id,
-          name: tallyData.name,
-          contact: tallyData.email || tallyData.phone,
-          status: 'expressed_interest',
-          form_completed: true,
-          tally_data: tallyData,
-          added_by: 'tally-webhook', // Special marker for webhook submissions
-        })
-        .select()
-        .single()
-
-      console.log(`Created new participant from Tally submission: ${tallyData.name}`)
-      return NextResponse.json({ success: true, matched: false, participantId: newParticipant?.id })
     }
+
+    // Create new participant record (unmatched submission).
+    // added_by stays NULL: no admin added this row, and NULL keeps the admins foreign key valid.
+    const participantId = crypto.randomUUID()
+    const now = nowIso()
+    await db
+      .prepare(
+        `INSERT INTO participants
+           (id, cohort_id, name, contact, status, form_completed, tally_data, added_by, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 'expressed_interest', 1, ?, NULL, ?, ?)`
+      )
+      .bind(
+        participantId,
+        activeCohort.id,
+        tallyData.name,
+        tallyData.email || tallyData.phone,
+        JSON.stringify(tallyData),
+        now,
+        now
+      )
+      .run()
+
+    console.log(`Created new participant from Tally submission: ${tallyData.name}`)
+    return NextResponse.json({ success: true, matched: false, participantId })
   } catch (error) {
     console.error('Tally webhook error:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

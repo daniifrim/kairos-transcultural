@@ -2,7 +2,7 @@
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { createClient } from '@/lib/supabase/client'
+import { authClient } from '@/lib/auth-client'
 import { useRouter } from 'next/navigation'
 import { Clock } from 'lucide-react'
 
@@ -10,19 +10,18 @@ export default function PendingApprovalPage() {
   const router = useRouter()
 
   const handleLogout = async () => {
-    const supabase = createClient()
-    await supabase.auth.signOut()
+    await authClient.signOut()
     router.push('/login')
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <main id="main" tabIndex={-1} className="grid min-h-dvh place-items-center bg-sand px-4 py-12 outline-none">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-            <Clock className="w-6 h-6 text-primary" />
+          <div className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-accent">
+            <Clock className="size-6 text-primary-ink" />
           </div>
-          <CardTitle className="text-2xl">În așteptare</CardTitle>
+          <CardTitle className="text-xl font-semibold"><h1>În așteptare</h1></CardTitle>
           <CardDescription>
             Contul tău așteaptă aprobarea administratorului principal.
           </CardDescription>
@@ -37,6 +36,6 @@ export default function PendingApprovalPage() {
           </Button>
         </CardContent>
       </Card>
-    </div>
+    </main>
   )
 }

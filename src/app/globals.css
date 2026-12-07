@@ -6,8 +6,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -33,6 +33,10 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-ink: var(--primary-ink);
+  --color-brand: var(--brand);
+  --color-sand: var(--sand);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -46,26 +50,47 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
+@theme {
+  --text-display: clamp(2.25rem, 1.667rem + 2.593vw, 4rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.022em;
+  --text-display--font-weight: 500;
+  --text-title: clamp(2rem, 1.708rem + 1.296vw, 2.875rem);
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.016em;
+  --text-title--font-weight: 500;
+  --text-lead: clamp(1.125rem, 1.083rem + 0.185vw, 1.25rem);
+  --text-lead--line-height: 1.6;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1rem;
+  --text-eyebrow--letter-spacing: 0.14em;
+  --text-eyebrow--font-weight: 600;
+}
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.21 0.012 50);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.21 0.012 50);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.65 0.18 50);
+  --popover-foreground: oklch(0.21 0.012 50);
+  --primary: oklch(0.56 0.148 50);
+  --primary-hover: oklch(0.5 0.132 50);
   --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.97 0.01 50);
-  --secondary-foreground: oklch(0.3 0.1 50);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.85 0.12 50);
-  --accent-foreground: oklch(0.2 0 0);
+  --primary-ink: oklch(0.52 0.138 50);
+  --brand: #e16600;
+  --sand: oklch(0.949 0.0135 53);
+  --secondary: oklch(0.975 0.007 53);
+  --secondary-foreground: oklch(0.21 0.012 50);
+  --muted: oklch(0.975 0.007 53);
+  --muted-foreground: oklch(0.5 0.012 50);
+  --accent: oklch(0.955 0.025 50);
+  --accent-foreground: oklch(0.21 0.012 50);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.65 0.18 50);
+  --border: oklch(0.9 0.012 53);
+  --input: oklch(0.62 0.015 53);
+  --ring: oklch(0.56 0.148 50);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -115,11 +140,72 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Shared page container: every section, the navbar and the footer use it so left edges align. */
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 72rem;
+  padding-inline: 1rem;
+  @variant sm {
+    padding-inline: 1.5rem;
+  }
+  @variant lg {
+    padding-inline: 2rem;
+  }
+}
+
+/* Vertical rhythm for every landing section except the hero. */
+@utility section-y {
+  padding-block: 5rem;
+  @variant md {
+    padding-block: 7rem;
+  }
+  @variant lg {
+    padding-block: 8rem;
+  }
+}
+
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  html {
+    /* 64px sticky navbar + 16px air, so #anchors and focused elements land below it. */
+    scroll-padding-top: 5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   body {
     @apply bg-background text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background-color: var(--accent);
+    color: var(--foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

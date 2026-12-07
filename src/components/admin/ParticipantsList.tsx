@@ -10,7 +10,6 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -50,12 +49,6 @@ const statusLabels: Record<ParticipantStatus, string> = {
   expressed_interest: 'Interes exprimat',
   confirmed: 'Confirmat',
   denied: 'Respins',
-}
-
-const statusColors: Record<ParticipantStatus, string> = {
-  expressed_interest: 'bg-orange-100 text-orange-800',
-  confirmed: 'bg-green-100 text-green-800',
-  denied: 'bg-red-100 text-red-800',
 }
 
 export function ParticipantsList({ participants, onParticipantsChange }: ParticipantsListProps) {
@@ -156,11 +149,11 @@ export function ParticipantsList({ participants, onParticipantsChange }: Partici
   }
 
   return (
-    <div className="bg-white rounded-lg shadow">
-      <div className="p-4 border-b">
-        <div className="flex flex-col sm:flex-row gap-4">
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="border-b border-border p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Caută după nume sau contact..."
               value={search}
@@ -169,7 +162,7 @@ export function ParticipantsList({ participants, onParticipantsChange }: Partici
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Status" />
             </SelectTrigger>
             <SelectContent>
@@ -180,7 +173,7 @@ export function ParticipantsList({ participants, onParticipantsChange }: Partici
             </SelectContent>
           </Select>
           <Select value={formFilter} onValueChange={setFormFilter}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder="Formular" />
             </SelectTrigger>
             <SelectContent>
@@ -190,7 +183,7 @@ export function ParticipantsList({ participants, onParticipantsChange }: Partici
             </SelectContent>
           </Select>
           <Button variant="outline" onClick={exportToCsv}>
-            <Download className="h-4 w-4 mr-2" />
+            <Download className="size-4" />
             Export CSV
           </Button>
         </div>
@@ -236,24 +229,27 @@ export function ParticipantsList({ participants, onParticipantsChange }: Partici
                 </TableCell>
                 <TableCell>
                   <button
+                    type="button"
                     onClick={() => toggleFormCompleted(participant)}
-                    className="cursor-pointer hover:scale-110 transition-transform"
+                    aria-label="Formular completat"
+                    aria-pressed={participant.form_completed}
+                    className="inline-grid size-9 cursor-pointer place-items-center rounded-md transition-colors duration-150 hover:bg-accent"
                   >
                     {participant.form_completed ? (
-                      <FileCheck className="h-5 w-5 text-green-600" />
+                      <FileCheck className="size-5 text-green-700" />
                     ) : (
-                      <FileX className="h-5 w-5 text-muted-foreground" />
+                      <FileX className="size-5 text-muted-foreground" />
                     )}
                   </button>
                 </TableCell>
-                <TableCell className="text-muted-foreground">
+                <TableCell className="tabular-nums text-muted-foreground">
                   {new Date(participant.created_at).toLocaleDateString('ro-RO')}
                 </TableCell>
                 <TableCell>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon">
-                        <MoreHorizontal className="h-4 w-4" />
+                      <Button variant="ghost" size="icon-sm" aria-label="Acțiuni">
+                        <MoreHorizontal className="size-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
@@ -262,9 +258,9 @@ export function ParticipantsList({ participants, onParticipantsChange }: Partici
                       </DropdownMenuItem>
                       <DropdownMenuItem 
                         onClick={() => confirmDelete(participant)} 
-                        className="text-red-600"
+                        className="text-destructive focus:text-destructive"
                       >
-                        <Trash2 className="h-4 w-4 mr-2" />
+                        <Trash2 className="size-4 text-destructive" />
                         Șterge participant
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -291,7 +287,7 @@ export function ParticipantsList({ participants, onParticipantsChange }: Partici
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Anulează</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteParticipant} className="bg-red-600 hover:bg-red-700">
+            <AlertDialogAction onClick={handleDeleteParticipant} className="bg-destructive hover:bg-destructive/90">
               Șterge
             </AlertDialogAction>
           </AlertDialogFooter>

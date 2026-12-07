@@ -43,3 +43,10 @@ next-env.d.ts
 
 # Auto Claude data directory
 .auto-claude/
+
+# Cloudflare / OpenNext
+.open-next/
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example

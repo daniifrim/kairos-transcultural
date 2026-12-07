@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import type { FocusEvent } from 'react'
+import Image from 'next/image'
 import useEmblaCarousel from 'embla-carousel-react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
 
 const images = [
   { src: '/images/gallery/5e9c8aba-a499-41a1-9071-f0a9d395839c.jpg', alt: 'Kairos Transcultural 2023' },
@@ -24,100 +25,170 @@ const images = [
   { src: '/images/gallery/IMG20251214164738.jpg', alt: 'Kairos Transcultural 2023' },
 ]
 
+const AUTOPLAY_INTERVAL_MS = 6000
+
+const controlClassName =
+  'inline-grid size-11 place-items-center rounded-full border border-sand/25 text-sand transition-colors duration-150 hover:bg-sand/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
+
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)'
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const mediaQuery = window.matchMedia(reducedMotionQuery)
+  mediaQuery.addEventListener('change', onChange)
+  return () => mediaQuery.removeEventListener('change', onChange)
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia(reducedMotionQuery).matches
+}
+
+function subscribeToDocumentVisibility(onChange: () => void) {
+  document.addEventListener('visibilitychange', onChange)
+  return () => document.removeEventListener('visibilitychange', onChange)
+}
+
+function isDocumentHidden() {
+  return document.hidden
+}
+
+function returnFalse() {
+  return false
+}
+
 export function ImageCarousel() {
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true })
+  const sectionRef = useRef<HTMLElement>(null)
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: 'center' })
   const [selectedIndex, setSelectedIndex] = useState(0)
+
+  // Autoplay state (WCAG 2.2.2): the user's own choice wins over the reduced-motion default.
+  const [userPaused, setUserPaused] = useState<boolean | null>(null)
+  const [pointerInside, setPointerInside] = useState(false)
+  const [focusInside, setFocusInside] = useState(false)
+  const [onScreen, setOnScreen] = useState(false)
+  const reducedMotion = useSyncExternalStore(subscribeToReducedMotion, prefersReducedMotion, returnFalse)
+  const documentHidden = useSyncExternalStore(subscribeToDocumentVisibility, isDocumentHidden, returnFalse)
+
+  const paused = userPaused ?? reducedMotion
+  const playing = !paused && !pointerInside && !focusInside && onScreen && !documentHidden
 
   const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi])
   const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi])
 
   useEffect(() => {
     if (!emblaApi) return
-    
-    const onSelect = () => {
-      setSelectedIndex(emblaApi.selectedScrollSnap())
-    }
-    
-    // Use requestAnimationFrame to defer initial state sync
-    const frameId = requestAnimationFrame(onSelect)
+
+    const onSelect = () => setSelectedIndex(emblaApi.selectedScrollSnap())
     emblaApi.on('select', onSelect)
-    
     return () => {
-      cancelAnimationFrame(frameId)
       emblaApi.off('select', onSelect)
     }
   }, [emblaApi])
 
-  // Auto-play
   useEffect(() => {
-    if (!emblaApi) return
-    const interval = setInterval(() => {
-      emblaApi.scrollNext()
-    }, 5000)
+    const section = sectionRef.current
+    if (!section) return
+
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting))
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!emblaApi || !playing) return
+
+    const interval = setInterval(() => emblaApi.scrollNext(), AUTOPLAY_INTERVAL_MS)
     return () => clearInterval(interval)
-  }, [emblaApi])
+  }, [emblaApi, playing])
+
+  // Only keyboard focus pauses autoplay; a mouse click on a control already counts as pointer inside.
+  const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.target.matches(':focus-visible')) setFocusInside(true)
+  }
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setFocusInside(false)
+  }
 
   return (
-    <section id="gallery" className="py-16 px-4 bg-white">
-      <div className="max-w-5xl mx-auto">
-        <p className="text-sm font-semibold text-primary uppercase tracking-wider text-center mb-2">
-          Galerie
-        </p>
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 text-foreground">
-          Imagini din edițiile anterioare
-        </h2>
-        <p className="text-muted-foreground text-center mb-10">
-          Imagini din Kairos Transcultural 2023, 2024 și 2025
-        </p>
+    <section
+      ref={sectionRef}
+      id="gallery"
+      aria-labelledby="gallery-title"
+      className="section-y bg-foreground text-sand"
+    >
+      <div className="container-page">
+        <div className="max-w-2xl">
+          <p className="text-eyebrow uppercase text-brand">
+            Galerie
+          </p>
+          <h2 id="gallery-title" className="mt-3 font-serif text-title text-sand">
+            Imagini din edițiile anterioare
+          </h2>
+          <p className="mt-5 text-lead text-sand/70">
+            Imagini din Kairos Transcultural 2023, 2024 și 2025
+          </p>
+        </div>
 
-        <div className="relative">
+        <div
+          onPointerEnter={() => setPointerInside(true)}
+          onPointerLeave={() => setPointerInside(false)}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+        >
           {/* Carousel */}
-          <div className="overflow-hidden rounded-xl" ref={emblaRef}>
-            <div className="flex">
+          <div className="mt-12 overflow-hidden md:mt-16" ref={emblaRef}>
+            <div className="flex touch-pan-y gap-4 md:gap-6">
               {images.map((image, index) => (
                 <div
                   key={index}
-                  className="flex-[0_0_100%] min-w-0 relative aspect-[16/9]"
+                  className="min-w-0 flex-[0_0_88%] md:flex-[0_0_80%] lg:flex-[0_0_72%]"
                 >
-                  <img
-                    src={image.src}
-                    alt={image.alt}
-                    className="w-full h-full object-cover"
-                  />
+                  <div className="relative aspect-[3/2] overflow-hidden rounded-2xl bg-sand/5">
+                    <Image
+                      src={image.src}
+                      alt={image.alt}
+                      fill
+                      sizes="(min-width: 1024px) 830px, 88vw"
+                      className="object-cover"
+                    />
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Navigation Buttons */}
-          <Button
-            variant="outline"
-            size="icon"
-            className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white shadow-lg"
-            onClick={scrollPrev}
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white shadow-lg"
-            onClick={scrollNext}
-          >
-            <ChevronRight className="w-5 h-5" />
-          </Button>
+          {/* Controls */}
+          <div className="mt-6 flex items-center justify-between">
+            <p aria-hidden="true" className="text-sm tabular-nums text-sand/70">
+              {selectedIndex + 1} / {images.length}
+            </p>
 
-          {/* Dots */}
-          <div className="flex justify-center gap-2 mt-4">
-            {images.map((_, index) => (
+            <div className="flex gap-2">
               <button
-                key={index}
-                className={`w-2 h-2 rounded-full transition-colors ${
-                  index === selectedIndex ? 'bg-primary' : 'bg-muted-foreground/30'
-                }`}
-                onClick={() => emblaApi?.scrollTo(index)}
-              />
-            ))}
+                type="button"
+                className={controlClassName}
+                onClick={() => setUserPaused(!paused)}
+                aria-label={paused ? 'Pornește derularea automată' : 'Oprește derularea automată'}
+              >
+                {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
+              </button>
+              <button
+                type="button"
+                className={controlClassName}
+                onClick={scrollPrev}
+                aria-label="Imaginea anterioară"
+              >
+                <ChevronLeft className="size-5" />
+              </button>
+              <button
+                type="button"
+                className={controlClassName}
+                onClick={scrollNext}
+                aria-label="Imaginea următoare"
+              >
+                <ChevronRight className="size-5" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
